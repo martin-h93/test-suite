@@ -1,10 +1,1206 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <title>test.nartim.de</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>test.nartim.de</title>
+    <meta property="og:title" content="test.nartim.de">
+    <meta property="og:description" content="Hardware, Display, Audio & Input Diagnostics">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://test.nartim.de">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;outline:none!important;-webkit-tap-highlight-color:transparent;}
+        @keyframes lavaGradient1{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+        @keyframes lavaGradient2{0%{background-position:50% 0%;}50%{background-position:50% 100%;}100%{background-position:50% 0%;}}
+        @keyframes lavaGradient3{0%{background-position:0% 0%;}50%{background-position:100% 100%;}100%{background-position:0% 0%;}}
+        @keyframes lavaGradient4{0%{background-position:100% 0%;}50%{background-position:0% 100%;}100%{background-position:100% 0%;}}
+        @keyframes subtleRainbowRing{0%{border-color:hsla(0,70%,60%,0.9);background-color:hsla(0,70%,60%,0.15);box-shadow:0 0 25px hsla(0,70%,60%,0.6),inset 0 0 12px hsla(0,70%,60%,0.3);}33%{border-color:hsla(120,70%,60%,0.9);background-color:hsla(120,70%,60%,0.15);box-shadow:0 0 25px hsla(120,70%,60%,0.6),inset 0 0 12px hsla(120,70%,60%,0.3);}66%{border-color:hsla(240,70%,60%,0.9);background-color:hsla(240,70%,60%,0.15);box-shadow:0 0 25px hsla(240,70%,60%,0.6),inset 0 0 12px hsla(240,70%,60%,0.3);}100%{border-color:hsla(360,70%,60%,0.9);background-color:hsla(360,70%,60%,0.15);box-shadow:0 0 25px hsla(360,70%,60%,0.6),inset 0 0 12px hsla(360,70%,60%,0.3);}}
+        @keyframes rippleAnim{0%{width:20px;height:20px;opacity:1;border-color:rgba(255,255,255,0.9);box-shadow:0 0 10px rgba(255,255,255,0.5);}100%{width:120px;height:120px;opacity:0;border-color:rgba(255,255,255,0);box-shadow:0 0 25px rgba(255,255,255,0);}}
+        @keyframes pulseGlow{0%,100%{opacity:0.45;}50%{opacity:1;}}
+
+        :root{
+            --glass-bg: rgba(10, 12, 18, 0.84);
+            --glass-card: rgba(255, 255, 255, 0.03);
+            --glass-card-hover: rgba(255, 255, 255, 0.07);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.18);
+            --text-main: rgba(255, 255, 255, 0.92);
+            --text-dim: rgba(255, 255, 255, 0.55);
+            --accent: #a78bfa;
+            --accent-glow: rgba(167, 139, 250, 0.25);
+            --good: #34d399;
+            --warn: #fbbf24;
+            --bad: #f87171;
+        }
+
+        html, body{
+            width:100%;
+            min-height:100vh;
+            min-height:100dvh;
+            overflow-x:hidden;
+            overflow-y:auto;
+            -webkit-overflow-scrolling:touch;
+        }
+
+        body{
+            background-size:250% 250%;
+            display:flex;
+            flex-direction:column;
+            justify-content:space-between;
+            align-items:center;
+            padding:24px 16px 88px;
+            font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color:var(--text-main);
+            transition:background 1s ease;
+            user-select:none;
+        }
+
+        body.hud-hidden .app-shell,
+        body.hud-hidden .status-bar,
+        body.hud-hidden #particleCanvas{
+            opacity:0;
+            pointer-events:none;
+        }
+
+        #particleCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;transition:opacity 0.3s ease;}
+        #trailCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;}
+
+        .custom-cursor{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;transform:translate(-50%,-50%);will-change:transform;transition:width 0.25s cubic-bezier(0.16,1,0.3,1),height 0.25s cubic-bezier(0.16,1,0.3,1),background-color 0.2s ease,border 0.2s ease;}
+        .cursor-dot{width:6px;height:6px;background-color:rgba(255,255,255,0.95);box-shadow:0 0 12px rgba(255,255,255,0.95);}
+        .cursor-ring{width:36px;height:36px;border:1.5px solid rgba(255,255,255,0.42);}
+        body.hovering .cursor-dot{transform:translate(-50%,-50%) scale(0);}
+        body.hovering .cursor-ring{width:56px;height:56px;border-color:rgba(255,255,255,0.85);background-color:rgba(255,255,255,0.06);box-shadow:0 0 24px rgba(255,255,255,0.18);}
+        body.is-holding .cursor-dot{transform:translate(-50%,-50%) scale(2.1);background-color:#fff;box-shadow:0 0 25px #fff;}
+        body.is-holding .cursor-ring{width:22px;height:22px;border-color:rgba(255,255,255,0.9);background-color:rgba(255,255,255,0.2);}
+        body.all-contained .cursor-ring{animation:subtleRainbowRing 3s linear infinite!important;}
+        .click-ripple{position:fixed;top:0;left:0;width:20px;height:20px;border:1.5px solid rgba(255,255,255,0.8);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:10000;animation:rippleAnim 0.5s cubic-bezier(0.16,1,0.3,1) forwards;}
+
+        /* Fullscreen Color Overlay for Display Checks */
+        #solidOverlay{
+            position:fixed;inset:0;z-index:50;display:none;
+            cursor:none;
+        }
+        #solidOverlay.active{display:block;}
+        #solidHint{
+            position:fixed;top:24px;left:50%;transform:translateX(-50%);
+            background:rgba(10,12,18,0.82);border:1px solid rgba(255,255,255,0.16);
+            padding:10px 18px;border-radius:999px;font-family:monospace;font-size:13px;
+            color:rgba(255,255,255,0.85);pointer-events:none;transition:opacity 0.4s ease;
+        }
+
+        /* Main Glass Container */
+        .app-shell{
+            position:relative;z-index:2;
+            width:100%;max-width:1040px;
+            background:var(--glass-bg);
+            backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+            border:1px solid var(--border-subtle);
+            border-radius:28px;
+            padding:26px 30px 30px;
+            box-shadow:0 20px 50px rgba(0,0,0,0.68);
+            transition:opacity 0.3s ease, transform 0.2s ease;
+        }
+
+        /* Header & Tabs */
+        .top-bar{
+            display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+            gap:16px;padding-bottom:20px;border-bottom:1px solid var(--border-subtle);
+        }
+        .brand{display:flex;align-items:center;gap:12px;}
+        .brand-dot{width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 12px var(--good);}
+        .brand-title{font-family:monospace;font-size:17px;letter-spacing:0.04em;color:#fff;}
+        .brand-title span{color:var(--text-dim);}
+
+        .nav-tabs{display:flex;gap:8px;flex-wrap:wrap;}
+        .tab-btn{
+            background:var(--glass-card);border:1px solid var(--border-subtle);
+            color:var(--text-dim);padding:9px 16px;border-radius:14px;
+            font-size:13px;font-weight:500;letter-spacing:0.03em;
+            cursor:pointer;transition:all 0.2s ease;display:flex;align-items:center;gap:8px;
+        }
+        .tab-btn kbd{
+            font-family:monospace;font-size:11px;padding:1px 5px;border-radius:5px;
+            background:rgba(255,255,255,0.06);color:var(--text-dim);
+        }
+        .tab-btn:hover{background:var(--glass-card-hover);color:#fff;border-color:var(--border-strong);}
+        .tab-btn.active{
+            background:rgba(255,255,255,0.11);color:#fff;
+            border-color:rgba(255,255,255,0.28);
+            box-shadow:0 0 20px rgba(255,255,255,0.06);
+        }
+        .tab-btn.active kbd{background:rgba(255,255,255,0.16);color:#fff;}
+
+        .utility-actions{display:flex;gap:8px;}
+        .icon-pill{
+            background:var(--glass-card);border:1px solid var(--border-subtle);
+            color:var(--text-dim);padding:8px 13px;border-radius:12px;
+            font-family:monospace;font-size:12px;cursor:pointer;transition:all 0.2s ease;
+        }
+        .icon-pill:hover{background:var(--glass-card-hover);color:#fff;border-color:var(--border-strong);}
+        .icon-pill.active{border-color:var(--accent);color:#fff;background:var(--accent-glow);}
+
+        /* Tab Panels */
+        .panel{display:none;padding-top:22px;animation:fadeIn 0.25s ease;}
+        .panel.active{display:block;}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+        .grid-2{display:grid;grid-template-columns:repeat(2, 1fr);gap:16px;}
+        .grid-3{display:grid;grid-template-columns:repeat(3, 1fr);gap:16px;}
+        @media(max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+
+        .card{
+            background:var(--glass-card);border:1px solid var(--border-subtle);
+            border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;
+        }
+        .card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+        .card-title{font-size:13px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-dim);font-weight:600;}
+        .card-badge{font-family:monospace;font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.06);color:var(--text-main);}
+
+        /* Buttons & Controls */
+        .btn-row{display:flex;flex-wrap:wrap;gap:8px;}
+        .btn{
+            background:rgba(255,255,255,0.06);border:1px solid var(--border-subtle);
+            color:var(--text-main);padding:9px 14px;border-radius:12px;
+            font-size:13px;cursor:pointer;transition:all 0.18s ease;
+            display:inline-flex;align-items:center;gap:8px;
+        }
+        .btn:hover{background:rgba(255,255,255,0.13);border-color:var(--border-strong);transform:translateY(-1px);}
+        .btn.active{background:rgba(167,139,250,0.22);border-color:var(--accent);color:#fff;}
+        .btn.danger{border-color:rgba(248,113,113,0.35);color:#fca5a5;}
+        .btn.danger:hover{background:rgba(248,113,113,0.18);}
+
+        .swatch{width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,0.3);display:inline-block;}
+
+        /* Sliders */
+        .slider-wrap{display:flex;flex-direction:column;gap:6px;}
+        .slider-label{display:flex;justify-content:space-between;font-family:monospace;font-size:12px;color:var(--text-dim);}
+        input[type=range]{
+            -webkit-appearance:none;width:100%;height:6px;border-radius:999px;
+            background:rgba(255,255,255,0.1);cursor:pointer;
+        }
+        input[type=range]::-webkit-slider-thumb{
+            -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+            background:#fff;box-shadow:0 0 10px rgba(255,255,255,0.7);cursor:pointer;
+        }
+
+        /* Canvas Boxes inside Cards */
+        .canvas-box{
+            width:100%;height:130px;border-radius:14px;overflow:hidden;
+            background:rgba(0,0,0,0.45);border:1px solid var(--border-subtle);position:relative;
+        }
+        .canvas-box canvas{width:100%;height:100%;display:block;}
+
+        /* Gradient & Chroma Preview */
+        .ramp-box{height:56px;border-radius:12px;border:1px solid var(--border-subtle);overflow:hidden;display:flex;flex-direction:column;}
+        .ramp-8{height:50%;background:linear-gradient(90deg, #000 0%, #fff 100%);}
+        .ramp-dark{height:50%;background:linear-gradient(90deg, #000 0%, #050505 20%, #0a0a0a 40%, #121212 60%, #1c1c1c 80%, #262626 100%);}
+
+        .chroma-grid{
+            display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+            background:#000;padding:12px;border-radius:12px;border:1px solid var(--border-subtle);
+            font-family:monospace;font-size:13px;line-height:1.4;
+        }
+
+        /* Lip Sync Box */
+        .sync-stage{
+            display:flex;align-items:center;justify-content:space-between;gap:14px;
+            background:rgba(0,0,0,0.4);border:1px solid var(--border-subtle);
+            border-radius:14px;padding:14px 18px;
+        }
+        .sync-flash{
+            width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.06);
+            border:1px solid rgba(255,255,255,0.15);transition:background 0.04s ease, box-shadow 0.04s ease;
+        }
+        .sync-flash.lit{background:#fff;box-shadow:0 0 28px #fff;}
+
+        /* Input Diagnostics */
+        .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+        .stat-box{
+            background:rgba(0,0,0,0.35);border:1px solid var(--border-subtle);
+            border-radius:14px;padding:12px;text-align:center;
+        }
+        .stat-val{font-family:monospace;font-size:20px;font-weight:600;color:#fff;}
+        .stat-lbl{font-size:11px;color:var(--text-dim);margin-top:3px;text-transform:uppercase;letter-spacing:0.06em;}
+
+        .key-stream{
+            min-height:54px;background:rgba(0,0,0,0.4);border:1px solid var(--border-subtle);
+            border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+        }
+        .key-chip{
+            font-family:monospace;font-size:12px;padding:4px 9px;border-radius:8px;
+            background:rgba(167,139,250,0.22);border:1px solid var(--accent);color:#fff;
+        }
+        .key-chip.past{background:rgba(255,255,255,0.05);border-color:var(--border-subtle);color:var(--text-dim);}
+
+        .stick-arena{display:flex;justify-content:space-around;align-items:center;gap:12px;padding:8px 0;}
+        .stick-pad{
+            width:104px;height:104px;border-radius:50%;border:1px solid var(--border-strong);
+            background:radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.4) 100%);
+            position:relative;
+        }
+        .stick-pad::before,.stick-pad::after{content:'';position:absolute;background:rgba(255,255,255,0.1);}
+        .stick-pad::before{left:50%;top:0;bottom:0;width:1px;}
+        .stick-pad::after{top:50%;left:0;right:0;height:1px;}
+        .stick-dot{
+            width:14px;height:14px;border-radius:50%;background:var(--accent);
+            box-shadow:0 0 12px var(--accent);position:absolute;left:50%;top:50%;
+            transform:translate(-50%,-50%);
+        }
+
+        .reaction-box{
+            height:96px;border-radius:14px;border:1px solid var(--border-subtle);
+            background:rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:center;
+            font-family:monospace;font-size:15px;cursor:pointer;transition:background 0.15s ease;
+        }
+        .reaction-box.wait{background:rgba(248,113,113,0.18);border-color:rgba(248,113,113,0.45);}
+        .reaction-box.go{background:rgba(52,211,153,0.28);border-color:var(--good);color:#fff;}
+
+        /* Network Table */
+        .kv-list{display:flex;flex-direction:column;gap:8px;}
+        .kv-item{
+            display:flex;justify-content:space-between;align-items:center;
+            padding:9px 12px;border-radius:12px;background:rgba(0,0,0,0.3);
+            border:1px solid rgba(255,255,255,0.04);font-size:13px;
+        }
+        .kv-k{color:var(--text-dim);}
+        .kv-v{font-family:monospace;color:#fff;}
+
+        /* Terminal Status Footer (matching nartim.de idle/achievement bar) */
+        .status-bar{
+            position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
+            z-index:20;padding:12px 22px;border-radius:16px;
+            color:rgba(225,215,255,0.92);
+            background:rgba(10,12,18,0.88);
+            border:1px solid rgba(255,255,255,0.12);
+            font-family:monospace;font-size:13px;letter-spacing:0.4px;
+            backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+            box-shadow:0 10px 30px rgba(0,0,0,0.6);
+            max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+            transition:opacity 0.3s ease;
+        }
+        .status-prompt{color:rgba(255,255,255,0.38);margin-right:8px;}
+        .status-cursor{margin-left:3px;animation:pulseGlow 1s steps(1) infinite;}
+
+        @media (hover:none) and (pointer:coarse){
+            .custom-cursor,#particleCanvas,#trailCanvas{display:none;}
+        }
+    </style>
 </head>
 <body>
-  <h1>test.nartim.de läuft</h1>
+    <canvas id="particleCanvas"></canvas>
+    <canvas id="trailCanvas"></canvas>
+
+    <div class="custom-cursor cursor-dot" id="cursorDot"></div>
+    <div class="custom-cursor cursor-ring" id="cursorRing"></div>
+
+    <!-- Fullscreen Solid Color Overlay -->
+    <div id="solidOverlay">
+        <div id="solidHint">Klick / Pfeiltasten: Farbe wechseln · ESC / Rechtsklick: Beenden</div>
+    </div>
+
+    <main class="app-shell" id="appShell">
+        <header class="top-bar">
+            <div class="brand">
+                <span class="brand-dot"></span>
+                <div class="brand-title">test<span>.nartim.de</span></div>
+            </div>
+
+            <nav class="nav-tabs" role="tablist">
+                <button class="tab-btn active" data-tab="display"><kbd>1</kbd> Display</button>
+                <button class="tab-btn" data-tab="audio"><kbd>2</kbd> Audio</button>
+                <button class="tab-btn" data-tab="input"><kbd>3</kbd> Input &amp; Latenz</button>
+                <button class="tab-btn" data-tab="network"><kbd>4</kbd> System &amp; Netz</button>
+            </nav>
+
+            <div class="utility-actions">
+                <button class="icon-pill active" id="soundToggle" title="UI-Feedback-Sounds an/aus">SFX: ON</button>
+                <button class="icon-pill" id="hudToggle" title="HUD & Partikel ausblenden (Taste H)">HUD [H]</button>
+                <button class="icon-pill" id="fsToggle" title="Vollbild umschalten">Fullscreen</button>
+            </div>
+        </header>
+
+        <!-- TAB 1: DISPLAY -->
+        <section class="panel active" id="panel-display">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head">
+                        <span class="card-title">Panel &amp; Pixelfehler-Check (Vollbild)</span>
+                        <span class="card-badge" id="resBadge">0 × 0</span>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn" data-solid="#ff0000" data-name="Pure Red (255,0,0)"><span class="swatch" style="background:#ff0000"></span>Rot</button>
+                        <button class="btn" data-solid="#00ff00" data-name="Pure Green (0,255,0)"><span class="swatch" style="background:#00ff00"></span>Grün</button>
+                        <button class="btn" data-solid="#0000ff" data-name="Pure Blue (0,0,255)"><span class="swatch" style="background:#0000ff"></span>Blau</button>
+                        <button class="btn" data-solid="#ffffff" data-name="100% White"><span class="swatch" style="background:#ffffff"></span>Weiß</button>
+                        <button class="btn" data-solid="#000000" data-name="0% Black (OLED / Bleed)"><span class="swatch" style="background:#000000"></span>Schwarz</button>
+                        <button class="btn" data-solid="#0d0d0d" data-name="5% Near-Black (OLED Banding)"><span class="swatch" style="background:#0d0d0d"></span>5% Grau</button>
+                        <button class="btn" data-solid="#1a1a1a" data-name="10% Dark Grey"><span class="swatch" style="background:#1a1a1a"></span>10% Grau</button>
+                        <button class="btn" data-solid="#808080" data-name="50% Mid Grey (Uniformity)"><span class="swatch" style="background:#808080"></span>50% Grau</button>
+                    </div>
+                    <p style="font-size:12px;color:var(--text-dim);line-height:1.5;">
+                        Im Vollbildmodus schaltest du per Klick oder Pfeiltasten durch alle Testfarben durch. Ideal für OLED-Uniformity (5 % Grau) und Subpixel-Check.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <span class="card-title">Refresh Rate &amp; Frame-Pacing</span>
+                        <span class="card-badge" id="fpsBadge">-- Hz · -- ms</span>
+                    </div>
+                    <div class="canvas-box">
+                        <canvas id="motionCanvas"></canvas>
+                    </div>
+                    <div class="btn-row" style="justify-content:space-between;align-items:center;">
+                        <span style="font-size:12px;color:var(--text-dim);">Obere Spur: volle Hz · Untere Spur: halbe Hz</span>
+                        <button class="btn" id="resetFpsBtn">Reset Stats</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <span class="card-title">Banding &amp; Black-Crush-Rampen</span>
+                        <span class="card-badge" id="depthBadge">-- Bit</span>
+                    </div>
+                    <div class="ramp-box">
+                        <div class="ramp-8" title="0–255 Graustufenverlauf"></div>
+                        <div class="ramp-dark" title="Nahe-Schwarz Abstufungen (0% bis 15%)"></div>
+                    </div>
+                    <p style="font-size:12px;color:var(--text-dim);line-height:1.5;">
+                        Oben: Durchgehender Verlauf (harte Stufen = Banding). Unten: Feine Abstufungen nahe Schwarz – alle 6 Felder sollten erkennbar getrennt sein.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <span class="card-title">Chroma Subsampling (4:4:4 vs. 4:2:0)</span>
+                        <span class="card-badge">Sharpness</span>
+                    </div>
+                    <div class="chroma-grid">
+                        <div style="color:#ff2a2a;background:#0018ff;padding:6px 8px;border-radius:8px;font-weight:700;">4:4:4 CHROMA TEXT TEST</div>
+                        <div style="color:#00ff66;background:#3a0044;padding:6px 8px;border-radius:8px;font-weight:700;">1PX SUBPIXEL CLARITY</div>
+                        <div style="color:#ffffff;background:#000;padding:4px 8px;letter-spacing:2px;">|||||||||| ||||||||||</div>
+                        <div style="color:#ff00ff;background:#002b2b;padding:4px 8px;font-weight:700;">RGB / YCbCr CHECK</div>
+                    </div>
+                    <p style="font-size:12px;color:var(--text-dim);line-height:1.5;">
+                        Sind die farbigen Buchstaben auf farbigem Grund ausgefranst oder unscharf, läuft das Signal über HDMI nur mit 4:2:0 statt RGB / 4:4:4.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: AUDIO -->
+        <section class="panel" id="panel-audio">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head">
+                        <span class="card-title">Kanal- &amp; Phasen-Check</span>
+                        <span class="card-badge" id="audioStateBadge">Bereit</span>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn" data-ch="left">Links (L)</button>
+                        <button class="btn" data-ch="right">Rechts (R)</button>
+                        <button class="btn" data-ch="stereo">Stereo (In-Phase)</button>
+                        <button class="btn" data-ch="outphase">Out-of-Phase (180°)</button>
+                        <button class="btn danger" id="stopAudioBtn">Stop</button>
+                    </div>
+                    <p style="font-size:12px;color:var(--text-dim);line-height:1.5;">
+                        <strong>In-Phase:</strong> Der Ton ortet sich mittig zwischen den Lautsprechern. <strong>Out-of-Phase:</strong> Klingt diffus/phasig – klingt es umgekehrt, ist ein Lautsprecherkabel (+/-) verpolt.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <span class="card-title">Frequenz-Generator &amp; Bass-Sweep</span>
+                        <span class="card-badge" id="freqBadge">440 Hz</span>
+                    </div>
+                    <div class="slider-wrap">
+                        <div class="slider-label"><span>20 Hz (Sub-Bass)</span><span id="freqValLabel">440 Hz</span><span>20.000 Hz</span></div>
+                        <input type="range" id="freqSlider" min="20" max="2000" value="440">
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn" id="toneToggleBtn">Sinus Start</button>
+                        <button class="btn" id="sweepBtn">Bass-Sweep (20→200 Hz)</button>
+                        <button class="btn" id="pinkNoiseBtn">Pink Noise</button>
+                    </div>
+                    <div class="slider-wrap">
+                        <div class="slider-label"><span>Pegel (Master Gain)</span><span id="volValLabel">25 %</span></div>
+                        <input type="range" id="volSlider" min="1" max="80" value="25">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <span class="card-title">Dynamik- &amp; Night-Mode-Tester</span>
+                        <span class="card-badge" id="dynBadge">Idle</span>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn" id="dynQuietBtn">Leise Sprache (-28 dB)</button>
+                        <button class="btn" id="dynLoudBtn">Action-Peak (-3 dB)</button>
+                        <button class="btn" id="dynAutoBtn">Auto-Wechsel (alle 3s)</button>
+                    </div>
+                    <p style="font-size:12px;color:var(--text-dim);line-height:1.5;">
+                        Wechselt zwischen leisem Grundton und lautem Impuls – ideal zum Einstellen von Dynamikkompression (DRC / Night Mode) an TV oder Verstärker.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <span class="card-title">Audio-Video Lip-Sync</span>
+                        <span class="card-badge">1 Hz Takt</span>
+                    </div>
+                    <div class="sync-stage">
+                        <div class="sync-flash" id="syncFlash"></div>
+                        <div style="flex:1;font-size:12px;color:var(--text-dim);">
+                            Optischer Blitz und kurzer 1000-Hz-Klick werden exakt gleichzeitig ausgelöst.
+                        </div>
+                        <button class="btn" id="syncToggleBtn">Start Sync</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: INPUT & LATENZ -->
+        <section class="panel" id="panel-input">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head">
+                        <span class="card-title">Keyboard &amp; NKRO / Chatter-Check</span>
+                        <span class="card-badge" id="chatterBadge">Chatter: 0</span>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-box"><div class="stat-val" id="activeKeysCount">0</div><div class="stat-lbl">Aktiv (NKRO)</div></div>
+                        <div class="stat-box"><div class="stat-val" id="maxNkroCount">0</div><div class="stat-lbl">Max gleichzeitig</div></div>
+                        <div class="stat-box"><div class="stat-val" id="lastKeyInterval">-- ms</div><div class="stat-lbl">Switch-Abstand</div></div>
+                    </div>
+                    <div class="key-stream" id="keyStream">
+                        <span style="font-size:12px;color:var(--text-dim);">Beliebige Tasten drücken, um Rollover und Switch-Prellen (&lt;15 ms) zu testen...</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <span class="card-title">Maus Polling-Rate &amp; Reaktionszeit</span>
+                        <span class="card-badge" id="mouseHzBadge">-- Hz</span>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-box"><div class="stat-val" id="mouseAvgHz">0</div><div class="stat-lbl">Maus Hz (Ø)</div></div>
+                        <div class="stat-box"><div class="stat-val" id="mousePeakHz">0</div><div class="stat-lbl">Peak Hz</div></div>
+                        <div class="stat-box"><div class="stat-val" id="reactBest">-- ms</div><div class="stat-lbl">Beste Reaktion</div></div>
+                    </div>
+                    <div class="reaction-box" id="reactionBox">Klicken zum Starten des Reaktionstests</div>
+                </div>
+
+                <div class="card" style="grid-column:1 / -1;">
+                    <div class="card-head">
+                        <span class="card-title">Controller / Leverless / Gamepad API</span>
+                        <span class="card-badge" id="gpNameBadge">Kein Controller aktiv – Taste am Pad drücken</span>
+                    </div>
+                    <div class="grid-2" style="align-items:center;">
+                        <div class="stick-arena">
+                            <div>
+                                <div class="stick-pad"><div class="stick-dot" id="stickL"></div></div>
+                                <div style="text-align:center;font-family:monospace;font-size:11px;color:var(--text-dim);margin-top:6px;" id="stickLVal">L: 0.00 / 0.00</div>
+                            </div>
+                            <div>
+                                <div class="stick-pad"><div class="stick-dot" id="stickR"></div></div>
+                                <div style="text-align:center;font-family:monospace;font-size:11px;color:var(--text-dim);margin-top:6px;" id="stickRVal">R: 0.00 / 0.00</div>
+                            </div>
+                        </div>
+                        <div class="key-stream" id="gpButtonsBox">
+                            <span style="font-size:12px;color:var(--text-dim);">Aktive Controller-Buttons und Trigger erscheinen hier live...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: SYSTEM & NETZ -->
+        <section class="panel" id="panel-network">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head">
+                        <span class="card-title">Cloudflare Edge &amp; Latenz</span>
+                        <span class="card-badge" id="pingBadge">-- ms</span>
+                    </div>
+                    <div class="kv-list">
+                        <div class="kv-item"><span class="kv-k">Edge-Knoten (Colo)</span><span class="kv-v" id="cfColo">Lade...</span></div>
+                        <div class="kv-item"><span class="kv-k">Öffentliche IP</span><span class="kv-v" id="cfIp">Lade...</span></div>
+                        <div class="kv-item"><span class="kv-k">Protokoll / TLS</span><span class="kv-v" id="cfProto">Lade...</span></div>
+                        <div class="kv-item"><span class="kv-k">Aktueller Ping / Jitter</span><span class="kv-v" id="cfJitter">-- ms / -- ms</span></div>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn" id="pingNowBtn">Ping-Burst (5x)</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <span class="card-title">Client &amp; Display-Hardware</span>
+                        <span class="card-badge" id="dprBadge">DPR 1x</span>
+                    </div>
+                    <div class="kv-list">
+                        <div class="kv-item"><span class="kv-k">Viewport / Screen</span><span class="kv-v" id="sysScreen">--</span></div>
+                        <div class="kv-item"><span class="kv-k">Farbraum / Farbtiefe</span><span class="kv-v" id="sysColor">--</span></div>
+                        <div class="kv-item"><span class="kv-k">Logische CPU-Kerne</span><span class="kv-v" id="sysCores">--</span></div>
+                        <div class="kv-item"><span class="kv-k">HDR-Unterstützung</span><span class="kv-v" id="sysHdr">--</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Terminal Status Bar -->
+    <div class="status-bar">
+        <span class="status-prompt">martin@test.nartim:~$</span>
+        <span id="statusText">ready · taste [H] blendet hud &amp; partikel aus</span>
+        <span class="status-cursor">_</span>
+    </div>
+
+    <script>
+        /* ---------- 1. CORE AESTHETICS, CURSOR, PARTICLES & SFX (from nartim.de) ---------- */
+        const presets = [
+            {g:"linear-gradient(-45deg, #090e17, #150917, #1f0b18, #130e21, #0a171c, #071217)", a:"lavaGradient1 32s ease infinite"},
+            {g:"linear-gradient(135deg, #021a10, #052e16, #022c22, #01120c, #091c14)", a:"lavaGradient2 28s ease infinite"},
+            {g:"linear-gradient(45deg, #12081c, #240a1d, #1a0f2b, #0c0817, #1a0711)", a:"lavaGradient3 35s ease infinite"},
+            {g:"linear-gradient(-135deg, #07141a, #0d1e26, #161026, #1f0d1e, #0d0914)", a:"lavaGradient4 30s ease infinite"},
+            {g:"linear-gradient(60deg, #020c14, #081d1c, #140d24, #210815, #0a1212)", a:"lavaGradient1 26s ease infinite"},
+            {g:"linear-gradient(-60deg, #17070e, #260d1b, #190a26, #09121a, #04100c)", a:"lavaGradient2 34s ease infinite"}
+        ];
+        const chosenPreset = presets[Math.floor(Math.random() * presets.length)];
+        document.body.style.background = chosenPreset.g;
+        document.body.style.backgroundSize = "250% 250%";
+        document.body.style.animation = chosenPreset.a;
+
+        let sfxEnabled = true;
+        let ac = null;
+        function getAudioContext(){
+            if(!ac){
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if(Ctx) ac = new Ctx();
+            }
+            if(ac && ac.state === 'suspended') ac.resume().catch(()=>{});
+            return ac;
+        }
+
+        function playUiSound(type){
+            if(!sfxEnabled) return;
+            try{
+                const ctx = getAudioContext();
+                if(!ctx) return;
+                const t = ctx.currentTime;
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                if(type === 'click'){
+                    o.type = 'sine'; o.frequency.setValueAtTime(450, t); o.frequency.exponentialRampToValueAtTime(160, t + 0.07);
+                    g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+                    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(t + 0.07);
+                }else if(type === 'hover'){
+                    o.type = 'triangle'; o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(820, t + 0.035);
+                    g.gain.setValueAtTime(0.02, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+                    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(t + 0.035);
+                }
+            }catch(e){}
+        }
+
+        const statusText = document.getElementById('statusText');
+        function setStatus(msg){ statusText.textContent = msg; }
+
+        // Dynamic Terminal Title
+        let showCur = true, charIdx = 0, titleDone = false;
+        function getTermStr(){
+            const d = new Date();
+            return `[${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}] martin@test.nartim:~$ `;
+        }
+        function typeTitle(){
+            const s = getTermStr();
+            if(charIdx <= s.length){
+                document.title = s.slice(0, charIdx) + (showCur ? "_" : " ");
+                charIdx++; setTimeout(typeTitle, 65);
+            }else titleDone = true;
+        }
+        setTimeout(typeTitle, 250);
+        setInterval(() => {
+            showCur = !showCur;
+            if(titleDone) document.title = getTermStr() + (showCur ? "_" : " ");
+        }, 1000);
+
+        // Particles & Custom Cursor
+        const pCanvas = document.getElementById('particleCanvas'), pCtx = pCanvas.getContext('2d');
+        const tCanvas = document.getElementById('trailCanvas'), tCtx = tCanvas.getContext('2d');
+        const cursorDot = document.getElementById('cursorDot'), cursorRing = document.getElementById('cursorRing');
+        let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2, ringX = mouseX, ringY = mouseY;
+        let cursorHistory = [], particles = [];
+
+        function resizeCanvases(){
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            [pCanvas, tCanvas].forEach(c => {
+                c.width = Math.floor(window.innerWidth * dpr);
+                c.height = Math.floor(window.innerHeight * dpr);
+                c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+            });
+        }
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+
+        class Particle{
+            constructor(x, y, sx, sy){
+                this.x = x ?? Math.random() * window.innerWidth;
+                this.y = y ?? Math.random() * window.innerHeight;
+                this.size = Math.random() * 3 + 1.2;
+                this.speedX = sx ?? (Math.random() - 0.5) * 0.3;
+                this.speedY = sy ?? -(Math.random() * 0.35 + 0.15);
+                this.opacity = Math.random() * 0.35 + 0.1;
+                this.burst = x !== undefined;
+            }
+            update(){
+                if(this.burst){
+                    this.x += this.speedX; this.y += this.speedY;
+                    this.speedX *= 0.92; this.speedY *= 0.92;
+                    if(Math.abs(this.speedX) < 0.1 && Math.abs(this.speedY) < 0.1){
+                        this.burst = false;
+                        this.speedX = (Math.random() - 0.5) * 0.3;
+                        this.speedY = -(Math.random() * 0.35 + 0.15);
+                    }
+                }else{
+                    this.x += this.speedX; this.y += this.speedY;
+                }
+                const dx = mouseX - this.x, dy = mouseY - this.y, distSq = dx * dx + dy * dy;
+                if(document.body.classList.contains('is-holding') && distSq > 25){
+                    const d = Math.sqrt(distSq);
+                    this.x += (dx / d) * 2.4; this.y += (dy / d) * 2.4;
+                }else if(distSq < 12000){
+                    const d = Math.sqrt(distSq) || 1, f = 1 - d / 110, a = Math.atan2(dy, dx);
+                    this.x -= Math.cos(a) * f * 2.5; this.y -= Math.sin(a) * f * 2.5;
+                }
+                if(this.y < -10) this.y = window.innerHeight + 10;
+                if(this.y > window.innerHeight + 10) this.y = -10;
+                if(this.x < -10) this.x = window.innerWidth + 10;
+                if(this.x > window.innerWidth + 10) this.x = -10;
+            }
+            draw(){
+                pCtx.beginPath();
+                pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                pCtx.fillStyle = `rgba(255,255,255,${this.opacity})`;
+                pCtx.fill();
+            }
+        }
+        for(let i = 0; i < 24; i++) particles.push(new Particle());
+
+        window.addEventListener('mousemove', e => {
+            mouseX = e.clientX; mouseY = e.clientY;
+            cursorDot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%, -50%)`;
+            trackMousePolling(e);
+        });
+
+        let holdTimer;
+        window.addEventListener('mousedown', e => {
+            if(e.button !== 0) return;
+            playUiSound('click');
+            const rip = document.createElement('div');
+            rip.className = 'click-ripple'; rip.style.left = `${e.clientX}px`; rip.style.top = `${e.clientY}px`;
+            document.body.appendChild(rip); setTimeout(() => rip.remove(), 500);
+            if(particles.length < 120){
+                for(let i = 0; i < 8; i++){
+                    const a = Math.random() * Math.PI * 2, s = Math.random() * 4 + 1;
+                    particles.push(new Particle(e.clientX, e.clientY, Math.cos(a) * s, Math.sin(a) * s));
+                }
+            }
+            holdTimer = setTimeout(() => document.body.classList.add('is-holding'), 160);
+        });
+        window.addEventListener('mouseup', () => {
+            clearTimeout(holdTimer);
+            document.body.classList.remove('is-holding');
+        });
+
+        document.querySelectorAll('button, input, .reaction-box').forEach(el => {
+            el.addEventListener('mouseenter', () => { document.body.classList.add('hovering'); playUiSound('hover'); });
+            el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+        });
+
+        /* ---------- 2. NAVIGATION & GLOBAL SHORTCUTS ---------- */
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.panel');
+        function switchTab(name){
+            tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+            panels.forEach(p => p.classList.toggle('active', p.id === `panel-${name}`));
+            setStatus(`modul aktiv: ${name}`);
+        }
+        tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+        document.getElementById('soundToggle').addEventListener('click', e => {
+            sfxEnabled = !sfxEnabled;
+            e.target.textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+            e.target.classList.toggle('active', sfxEnabled);
+            setStatus(`ui-sounds ${sfxEnabled ? 'aktiviert' : 'stummgeschaltet'}`);
+        });
+
+        document.getElementById('hudToggle').addEventListener('click', () => {
+            document.body.classList.toggle('hud-hidden');
+        });
+
+        document.getElementById('fsToggle').addEventListener('click', () => {
+            if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+            else document.exitFullscreen().catch(()=>{});
+        });
+
+        /* ---------- 3. TAB 1: DISPLAY & MOTION ---------- */
+        const solidColors = ['#ff0000','#00ff00','#0000ff','#ffffff','#000000','#0d0d0d','#1a1a1a','#808080'];
+        let solidIdx = 0;
+        const solidOverlay = document.getElementById('solidOverlay');
+        const solidHint = document.getElementById('solidHint');
+        let hintTimer;
+
+        function openSolid(hex, label){
+            solidIdx = Math.max(0, solidColors.indexOf(hex));
+            solidOverlay.style.background = hex;
+            solidOverlay.classList.add('active');
+            solidHint.style.opacity = '1';
+            clearTimeout(hintTimer);
+            hintTimer = setTimeout(() => solidHint.style.opacity = '0', 2200);
+            setStatus(`vollbild-testfläche: ${label || hex}`);
+            if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+        }
+        function closeSolid(){
+            solidOverlay.classList.remove('active');
+            if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+            setStatus('vollbild-testfläche beendet');
+        }
+        document.querySelectorAll('[data-solid]').forEach(btn => {
+            btn.addEventListener('click', () => openSolid(btn.dataset.solid, btn.dataset.name));
+        });
+        solidOverlay.addEventListener('click', () => {
+            solidIdx = (solidIdx + 1) % solidColors.length;
+            solidOverlay.style.background = solidColors[solidIdx];
+        });
+        solidOverlay.addEventListener('contextmenu', e => { e.preventDefault(); closeSolid(); });
+
+        // Motion & FPS Canvas
+        const mCanvas = document.getElementById('motionCanvas'), mCtx = mCanvas.getContext('2d');
+        const fpsBadge = document.getElementById('fpsBadge');
+        let frameTimes = [], lastTs = performance.now(), boxX = 0, frameCounter = 0;
+
+        document.getElementById('resetFpsBtn').addEventListener('click', () => {
+            frameTimes = []; setStatus('frame-pacing statistik zurückgesetzt');
+        });
+
+        function mainLoop(now){
+            requestAnimationFrame(mainLoop);
+
+            // Cursor & Ambient Particles
+            const vx = (mouseX - ringX) * 0.22, vy = (mouseY - ringY) * 0.22;
+            ringX += vx; ringY += vy;
+            const vel = Math.sqrt(vx * vx + vy * vy), str = Math.min(vel * 0.04, 0.45), ang = Math.atan2(vy, vx);
+            if(!document.body.classList.contains('is-holding')){
+                cursorRing.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%) rotate(${ang}rad) scale(${1 + str}, ${1 - str})`;
+            }else{
+                cursorRing.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
+            }
+
+            if(document.body.classList.contains('is-holding') && particles.length > 0){
+                const allIn = particles.every(p => Math.hypot(ringX - p.x, ringY - p.y) <= 36);
+                document.body.classList.toggle('all-contained', allIn);
+            }else document.body.classList.remove('all-contained');
+
+            cursorHistory.push({x: ringX, y: ringY});
+            if(cursorHistory.length > 16) cursorHistory.shift();
+
+            pCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            particles.forEach(p => { p.update(); p.draw(); });
+
+            tCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            if(cursorHistory.length > 1){
+                tCtx.beginPath(); tCtx.moveTo(cursorHistory[0].x, cursorHistory[0].y);
+                for(let i = 1; i < cursorHistory.length; i++) tCtx.lineTo(cursorHistory[i].x, cursorHistory[i].y);
+                const grad = tCtx.createLinearGradient(cursorHistory[0].x, cursorHistory[0].y, ringX, ringY);
+                grad.addColorStop(0, 'rgba(255,255,255,0)');
+                grad.addColorStop(1, 'rgba(255,255,255,0.55)');
+                tCtx.strokeStyle = grad; tCtx.lineWidth = 14; tCtx.lineCap = 'round'; tCtx.stroke();
+            }
+
+            // FPS & Motion Bar
+            const delta = now - lastTs;
+            lastTs = now;
+            if(delta > 0 && delta < 250){
+                frameTimes.push(delta);
+                if(frameTimes.length > 120) frameTimes.shift();
+            }
+            frameCounter++;
+            if(frameCounter % 15 === 0 && frameTimes.length > 5){
+                const avgDelta = frameTimes.reduce((a,b) => a + b, 0) / frameTimes.length;
+                const hz = Math.round(1000 / avgDelta);
+                fpsBadge.textContent = `${hz} Hz · ${avgDelta.toFixed(1)} ms`;
+            }
+
+            if(mCanvas.offsetWidth > 0){
+                if(mCanvas.width !== mCanvas.offsetWidth) mCanvas.width = mCanvas.offsetWidth;
+                if(mCanvas.height !== mCanvas.offsetHeight) mCanvas.height = mCanvas.offsetHeight;
+                const w = mCanvas.width, h = mCanvas.height;
+                mCtx.clearRect(0, 0, w, h);
+
+                // Grid lines
+                mCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+                for(let gx = 0; gx < w; gx += 40){ mCtx.beginPath(); mCtx.moveTo(gx, 0); mCtx.lineTo(gx, h); mCtx.stroke(); }
+
+                boxX = (boxX + (delta * 0.45)) % (w + 60);
+                // Top track: full Hz
+                mCtx.fillStyle = '#a78bfa';
+                mCtx.fillRect(boxX - 40, 22, 36, 26);
+                // Bottom track: half Hz (every 2nd frame)
+                if(frameCounter % 2 === 0){
+                    mCtx.fillStyle = 'rgba(255,255,255,0.5)';
+                    mCtx.fillRect(boxX - 40, 74, 36, 26);
+                }
+            }
+            pollGamepads();
+        }
+        requestAnimationFrame(mainLoop);
+
+        /* ---------- 4. TAB 2: AUDIO SUITE ---------- */
+        let activeNodes = [], sweepInterval = null, dynInterval = null, syncInterval = null;
+        const audioBadge = document.getElementById('audioStateBadge');
+        const freqSlider = document.getElementById('freqSlider');
+        const volSlider = document.getElementById('volSlider');
+        let mainOsc = null, mainGain = null;
+
+        function stopAllAudio(){
+            activeNodes.forEach(n => { try{ n.stop(); n.disconnect(); }catch(e){} });
+            activeNodes = [];
+            mainOsc = null; mainGain = null;
+            clearInterval(sweepInterval); sweepInterval = null;
+            clearInterval(dynInterval); dynInterval = null;
+            audioBadge.textContent = 'Gestoppt';
+            document.getElementById('dynBadge').textContent = 'Idle';
+        }
+        document.getElementById('stopAudioBtn').addEventListener('click', () => { stopAllAudio(); setStatus('audio-ausgabe gestoppt'); });
+
+        function playChannelTest(mode){
+            stopAllAudio();
+            const ctx = getAudioContext();
+            const vol = (volSlider.value / 100) * 0.35;
+            const oscL = ctx.createOscillator(), oscR = ctx.createOscillator();
+            const gainL = ctx.createGain(), gainR = ctx.createGain();
+            const merger = ctx.createChannelMerger(2);
+
+            oscL.frequency.value = 440; oscR.frequency.value = 440;
+            gainL.gain.value = (mode === 'right') ? 0 : vol;
+            gainR.gain.value = (mode === 'left') ? 0 : (mode === 'outphase' ? -vol : vol);
+
+            oscL.connect(gainL); gainL.connect(merger, 0, 0);
+            oscR.connect(gainR); gainR.connect(merger, 0, 1);
+            merger.connect(ctx.destination);
+            oscL.start(); oscR.start();
+            activeNodes.push(oscL, oscR);
+            audioBadge.textContent = `Aktiv: ${mode}`;
+            setStatus(`kanal-check aktiv (${mode})`);
+        }
+        document.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => playChannelTest(b.dataset.ch)));
+
+        freqSlider.addEventListener('input', () => {
+            const f = freqSlider.value;
+            document.getElementById('freqBadge').textContent = `${f} Hz`;
+            document.getElementById('freqValLabel').textContent = `${f} Hz`;
+            if(mainOsc) mainOsc.frequency.setValueAtTime(f, getAudioContext().currentTime);
+        });
+        volSlider.addEventListener('input', () => {
+            document.getElementById('volValLabel').textContent = `${volSlider.value} %`;
+            if(mainGain) mainGain.gain.setValueAtTime((volSlider.value / 100) * 0.35, getAudioContext().currentTime);
+        });
+
+        document.getElementById('toneToggleBtn').addEventListener('click', () => {
+            if(mainOsc){ stopAllAudio(); return; }
+            stopAllAudio();
+            const ctx = getAudioContext();
+            mainOsc = ctx.createOscillator(); mainGain = ctx.createGain();
+            mainOsc.type = 'sine';
+            mainOsc.frequency.value = freqSlider.value;
+            mainGain.gain.value = (volSlider.value / 100) * 0.35;
+            mainOsc.connect(mainGain); mainGain.connect(ctx.destination);
+            mainOsc.start(); activeNodes.push(mainOsc);
+            audioBadge.textContent = `Sinus ${freqSlider.value} Hz`;
+            setStatus(`sinus-generator läuft auf ${freqSlider.value} hz`);
+        });
+
+        document.getElementById('sweepBtn').addEventListener('click', () => {
+            stopAllAudio();
+            const ctx = getAudioContext();
+            mainOsc = ctx.createOscillator(); mainGain = ctx.createGain();
+            mainOsc.type = 'sine'; mainOsc.frequency.value = 20;
+            mainGain.gain.value = (volSlider.value / 100) * 0.4;
+            mainOsc.connect(mainGain); mainGain.connect(ctx.destination);
+            mainOsc.start(); activeNodes.push(mainOsc);
+            let f = 20;
+            audioBadge.textContent = 'Bass-Sweep 20→200 Hz';
+            setStatus('bass-sweep gestartet (20 hz bis 200 hz)');
+            sweepInterval = setInterval(() => {
+                f += 2;
+                if(f > 200) f = 20;
+                freqSlider.value = f;
+                document.getElementById('freqBadge').textContent = `${f} Hz`;
+                document.getElementById('freqValLabel').textContent = `${f} Hz`;
+                mainOsc.frequency.setValueAtTime(f, ctx.currentTime);
+            }, 60);
+        });
+
+        document.getElementById('pinkNoiseBtn').addEventListener('click', () => {
+            stopAllAudio();
+            const ctx = getAudioContext();
+            const bufferSize = 2 * ctx.sampleRate;
+            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+            for(let i = 0; i < bufferSize; i++){
+                const white = Math.random() * 2 - 1;
+                b0 = 0.99886 * b0 + white * 0.0555179;
+                b1 = 0.99332 * b1 + white * 0.0750759;
+                b2 = 0.96900 * b2 + white * 0.1538520;
+                b3 = 0.86650 * b3 + white * 0.3104856;
+                b4 = 0.55000 * b4 + white * 0.5329522;
+                b5 = -0.7616 * b5 - white * 0.0168980;
+                output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
+                b6 = white * 0.115926;
+            }
+            const whiteNoise = ctx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer; whiteNoise.loop = true;
+            mainGain = ctx.createGain();
+            mainGain.gain.value = (volSlider.value / 100) * 0.5;
+            whiteNoise.connect(mainGain); mainGain.connect(ctx.destination);
+            whiteNoise.start(); activeNodes.push(whiteNoise);
+            audioBadge.textContent = 'Pink Noise';
+            setStatus('pink noise aktiv (kalibrierungsrauschen)');
+        });
+
+        // Dynamics Tester
+        function triggerDynamicLevel(loud){
+            if(!mainOsc){
+                const ctx = getAudioContext();
+                mainOsc = ctx.createOscillator(); mainGain = ctx.createGain();
+                mainOsc.type = 'triangle'; mainOsc.frequency.value = loud ? 180 : 320;
+                mainOsc.connect(mainGain); mainGain.connect(ctx.destination);
+                mainOsc.start(); activeNodes.push(mainOsc);
+            }
+            const ctx = getAudioContext();
+            mainOsc.frequency.setValueAtTime(loud ? 160 : 340, ctx.currentTime);
+            mainGain.gain.setValueAtTime(loud ? 0.38 : 0.025, ctx.currentTime);
+            document.getElementById('dynBadge').textContent = loud ? 'LOUD PEAK (-3 dB)' : 'QUIET DIALOGUE (-28 dB)';
+        }
+        document.getElementById('dynQuietBtn').addEventListener('click', () => { clearInterval(dynInterval); triggerDynamicLevel(false); });
+        document.getElementById('dynLoudBtn').addEventListener('click', () => { clearInterval(dynInterval); triggerDynamicLevel(true); });
+        document.getElementById('dynAutoBtn').addEventListener('click', () => {
+            clearInterval(dynInterval);
+            let state = false;
+            triggerDynamicLevel(state);
+            dynInterval = setInterval(() => { state = !state; triggerDynamicLevel(state); }, 3000);
+        });
+
+        // Lip Sync
+        document.getElementById('syncToggleBtn').addEventListener('click', e => {
+            if(syncInterval){
+                clearInterval(syncInterval); syncInterval = null;
+                e.target.textContent = 'Start Sync';
+                return;
+            }
+            e.target.textContent = 'Stop Sync';
+            const flash = document.getElementById('syncFlash');
+            syncInterval = setInterval(() => {
+                const ctx = getAudioContext();
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                o.frequency.value = 1000;
+                g.gain.setValueAtTime(0.18, ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+                o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.04);
+                flash.classList.add('lit');
+                setTimeout(() => flash.classList.remove('lit'), 70);
+            }, 1000);
+        });
+
+        /* ---------- 5. TAB 3: INPUT & LATENZ ---------- */
+        const activeKeys = new Set();
+        const keyLastUp = {};
+        let maxNkro = 0, chatterCount = 0;
+        const keyStream = document.getElementById('keyStream');
+
+        function renderKeyStream(lastLabel){
+            keyStream.innerHTML = '';
+            activeKeys.forEach(code => {
+                const chip = document.createElement('span');
+                chip.className = 'key-chip'; chip.textContent = code;
+                keyStream.appendChild(chip);
+            });
+            if(lastLabel && activeKeys.size === 0){
+                const chip = document.createElement('span');
+                chip.className = 'key-chip past'; chip.textContent = `Letzte Taste: ${lastLabel}`;
+                keyStream.appendChild(chip);
+            }
+        }
+
+        window.addEventListener('keydown', e => {
+            if(e.code === 'Escape' && solidOverlay.classList.contains('active')){ closeSolid(); return; }
+            if(solidOverlay.classList.contains('active') && (e.code === 'ArrowRight' || e.code === 'ArrowLeft')){
+                solidIdx = (solidIdx + (e.code === 'ArrowRight' ? 1 : solidColors.length - 1)) % solidColors.length;
+                solidOverlay.style.background = solidColors[solidIdx];
+                return;
+            }
+            if(!e.repeat && !solidOverlay.classList.contains('active')){
+                if(e.code === 'KeyH') document.body.classList.toggle('hud-hidden');
+                if(e.code === 'Digit1') switchTab('display');
+                if(e.code === 'Digit2') switchTab('audio');
+                if(e.code === 'Digit3') switchTab('input');
+                if(e.code === 'Digit4') switchTab('network');
+            }
+
+            if(e.repeat) return;
+            const now = performance.now();
+            if(keyLastUp[e.code]){
+                const diff = now - keyLastUp[e.code];
+                document.getElementById('lastKeyInterval').textContent = `${Math.round(diff)} ms`;
+                if(diff < 15){
+                    chatterCount++;
+                    document.getElementById('chatterBadge').textContent = `Chatter: ${chatterCount}`;
+                }
+            }
+            activeKeys.add(e.code);
+            if(activeKeys.size > maxNkro){
+                maxNkro = activeKeys.size;
+                document.getElementById('maxNkroCount').textContent = maxNkro;
+            }
+            document.getElementById('activeKeysCount').textContent = activeKeys.size;
+            renderKeyStream();
+        });
+
+        window.addEventListener('keyup', e => {
+            keyLastUp[e.code] = performance.now();
+            activeKeys.delete(e.code);
+            document.getElementById('activeKeysCount').textContent = activeKeys.size;
+            renderKeyStream(e.code);
+        });
+
+        // Mouse Polling Rate
+        let lastMouseMove = 0, mouseIntervals = [], peakHz = 0;
+        function trackMousePolling(){
+            const now = performance.now();
+            if(lastMouseMove > 0){
+                const dt = now - lastMouseMove;
+                if(dt >= 0.4 && dt <= 25){
+                    mouseIntervals.push(dt);
+                    if(mouseIntervals.length > 60) mouseIntervals.shift();
+                    if(mouseIntervals.length >= 10){
+                        const avg = mouseIntervals.reduce((a,b) => a + b, 0) / mouseIntervals.length;
+                        const hz = Math.round(1000 / avg);
+                        if(hz > peakHz && hz <= 8000) peakHz = hz;
+                        document.getElementById('mouseAvgHz').textContent = hz;
+                        document.getElementById('mousePeakHz').textContent = peakHz;
+                        document.getElementById('mouseHzBadge').textContent = `${hz} Hz`;
+                    }
+                }
+            }
+            lastMouseMove = now;
+        }
+
+        // Reaction Time
+        const reactBox = document.getElementById('reactionBox');
+        let reactState = 'idle', reactTimer = null, reactStart = 0, bestReact = Infinity;
+        reactBox.addEventListener('mousedown', e => {
+            e.stopPropagation();
+            if(reactState === 'idle'){
+                reactState = 'wait';
+                reactBox.className = 'reaction-box wait';
+                reactBox.textContent = 'Warte auf Grün...';
+                reactTimer = setTimeout(() => {
+                    reactState = 'go';
+                    reactStart = performance.now();
+                    reactBox.className = 'reaction-box go';
+                    reactBox.textContent = 'JETZT KLICKEN!';
+                }, 1200 + Math.random() * 2500);
+            }else if(reactState === 'wait'){
+                clearTimeout(reactTimer);
+                reactState = 'idle';
+                reactBox.className = 'reaction-box';
+                reactBox.textContent = 'Zu früh! Klicken für Neustart';
+            }else if(reactState === 'go'){
+                const ms = Math.round(performance.now() - reactStart);
+                if(ms < bestReact){
+                    bestReact = ms;
+                    document.getElementById('reactBest').textContent = `${bestReact} ms`;
+                }
+                reactState = 'idle';
+                reactBox.className = 'reaction-box';
+                reactBox.textContent = `${ms} ms · Klicken für erneuten Versuch`;
+                setStatus(`reaktionszeit: ${ms} ms`);
+            }
+        });
+
+        // Gamepad API
+        function pollGamepads(){
+            const gps = navigator.getGamepads ? navigator.getGamepads() : [];
+            const gp = Array.from(gps).find(g => g && g.connected);
+            if(!gp) return;
+            document.getElementById('gpNameBadge').textContent = gp.id.slice(0, 42);
+            const lx = gp.axes[0] || 0, ly = gp.axes[1] || 0;
+            const rx = gp.axes[2] || 0, ry = gp.axes[3] || 0;
+            document.getElementById('stickL').style.left = `${50 + lx * 42}%`;
+            document.getElementById('stickL').style.top = `${50 + ly * 42}%`;
+            document.getElementById('stickR').style.left = `${50 + rx * 42}%`;
+            document.getElementById('stickR').style.top = `${50 + ry * 42}%`;
+            document.getElementById('stickLVal').textContent = `L: ${lx.toFixed(2)} / ${ly.toFixed(2)}`;
+            document.getElementById('stickRVal').textContent = `R: ${rx.toFixed(2)} / ${ry.toFixed(2)}`;
+
+            const box = document.getElementById('gpButtonsBox');
+            const pressed = [];
+            gp.buttons.forEach((b, i) => {
+                if(b.pressed || b.value > 0.05) pressed.push(`B${i} (${Math.round(b.value * 100)}%)`);
+            });
+            box.innerHTML = pressed.length
+                ? pressed.map(p => `<span class="key-chip">${p}</span>`).join('')
+                : '<span style="font-size:12px;color:var(--text-dim);">Keine Buttons gedrückt</span>';
+        }
+
+        /* ---------- 6. TAB 4: SYSTEM & CLOUDFLARE TRACE ---------- */
+        function updateSystemInfo(){
+            const dpr = window.devicePixelRatio || 1;
+            document.getElementById('resBadge').textContent = `${screen.width} × ${screen.height}`;
+            document.getElementById('dprBadge').textContent = `DPR ${dpr.toFixed(2)}x`;
+            document.getElementById('depthBadge').textContent = `${screen.colorDepth} Bit`;
+            document.getElementById('sysScreen').textContent = `${window.innerWidth}×${window.innerHeight} (Screen: ${screen.width}×${screen.height})`;
+            const gamut = window.matchMedia('(color-gamut: p3)').matches ? 'Display-P3' : 'sRGB';
+            document.getElementById('sysColor').textContent = `${gamut} · ${screen.colorDepth}-Bit`;
+            document.getElementById('sysCores').textContent = `${navigator.hardwareConcurrency || '?'} Threads`;
+            document.getElementById('sysHdr').textContent = window.matchMedia('(dynamic-range: high)').matches ? 'Ja (HDR aktiv)' : 'SDR / Nicht gemeldet';
+        }
+        updateSystemInfo();
+        window.addEventListener('resize', updateSystemInfo);
+
+        async function runCfTraceAndPing(){
+            try{
+                const pings = [];
+                let traceData = {};
+                for(let i = 0; i < 5; i++){
+                    const t0 = performance.now();
+                    const res = await fetch('/cdn-cgi/trace', {cache: 'no-store'});
+                    const txt = await res.text();
+                    const dt = performance.now() - t0;
+                    pings.push(dt);
+                    if(i === 0){
+                        txt.split('\n').forEach(line => {
+                            const [k, v] = line.split('=');
+                            if(k && v) traceData[k.trim()] = v.trim();
+                        });
+                    }
+                }
+                const avg = pings.reduce((a,b) => a + b, 0) / pings.length;
+                const jitter = Math.max(...pings) - Math.min(...pings);
+                document.getElementById('cfColo').textContent = traceData.colo || 'Cloudflare Edge';
+                document.getElementById('cfIp').textContent = traceData.ip || '--';
+                document.getElementById('cfProto').textContent = `${traceData.http || 'HTTP/3'} · ${traceData.tls || 'TLS 1.3'}`;
+                document.getElementById('cfJitter').textContent = `${avg.toFixed(1)} ms / ±${jitter.toFixed(1)} ms`;
+                document.getElementById('pingBadge').textContent = `${Math.round(avg)} ms`;
+            }catch(e){
+                document.getElementById('cfColo').textContent = 'Lokal / Kein CF-Proxy';
+            }
+        }
+        runCfTraceAndPing();
+        document.getElementById('pingNowBtn').addEventListener('click', () => {
+            setStatus('messe latenz & jitter gegen cloudflare edge...');
+            runCfTraceAndPing();
+        });
+    </script>
 </body>
 </html>
